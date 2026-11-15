@@ -370,6 +370,7 @@ public class OperationsArray : IOperations
         return inputGradient;
     }
 
+    // TODO: all these activation operations in the array version should be moved to ActivationRoutines.cs
     public virtual float[,] ReLUOutput(float[,] input, float beta = 1f)
     {
         int rows = input.GetLength(0);

@@ -154,6 +154,57 @@ public static class ActivationRoutines
     }
 
     /// <summary>
+    /// Applies the SiLU (Sigmoid Linear Unit) activation element-wise to a 2D array.
+    /// </summary>
+    /// <remarks>Does not modify <paramref name="source"/>.</remarks>
+    /// <param name="source">2D array containing the input values.</param>
+    /// <returns>
+    /// A new 2D array with the same rows and columns as <paramref name="source"/>, where each element is computed as x / (1 + exp(-x)) = x * sigmoid(x).
+    /// </returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static float[,] SiLU(this float[,] source)
+    {
+        int rows = source.GetLength(0);
+        int columns = source.GetLength(1);
+        float[,] res = new float[rows, columns];
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < columns; j++)
+            {
+                float x = source[i, j];
+                res[i, j] = x / (1 + MathF.Exp(-x)); // SiLU(x) = x * sigmoid(x) = x * (1 / (1 + exp(-x))) = x / (1 + exp(-x))
+            }
+        }
+        return res;
+    }
+
+    /// <summary>
+    /// Computes the element-wise derivative of the SiLU (Sigmoid Linear Unit) activation for a 2D array.
+    /// </summary>
+    /// <remarks>Uses the formula sigmoid(x) * (1 + x * (1 - sigmoid(x))) for each element.</remarks>
+    /// <param name="source">Input matrix containing values to differentiate.</param>
+    /// <returns>A new matrix with the same rows and columns as source, where each element is the SiLU derivative of the
+    /// corresponding input element.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static float[,] SiLUDerivative(this float[,] source)
+    {
+        int rows = source.GetLength(0);
+        int columns = source.GetLength(1);
+        float[,] res = new float[rows, columns];
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < columns; j++)
+            {
+                float x = source[i, j];
+                float sigmoid = 1 / (1 + MathF.Exp(-x));
+                res[i, j] = sigmoid * (1 + x * (1 - sigmoid)); // SiLU'(x) = sigmoid(x) * (1 + x * (1 - sigmoid(x)))
+            }
+        }
+        return res;
+    }
+
+
+    /// <summary>
     /// Applies the softmax function to the source.
     /// </summary>
     /// <returns>A new source with softmax-applied values.</returns>
