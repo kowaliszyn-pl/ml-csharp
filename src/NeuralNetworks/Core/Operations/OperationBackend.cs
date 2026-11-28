@@ -145,10 +145,10 @@ public static class OperationBackend
     private static string Format(string name, long ticks, long calls, long memoryBytes)
     {
         double totalSeconds = (double)ticks / Stopwatch.Frequency;
-        double averageMicroseconds = calls > 0 ? (totalSeconds * 1000.0) / calls : 0.0;
+        double averageMiliseconds = calls > 0 ? (totalSeconds * 1000.0) / calls : 0.0;
         double memoryMB = (double)memoryBytes / (1024 * 1024);
         double memoryMBPerCall = calls > 0 ? memoryMB / calls : 0.0;
-        return $"{name}: calls={calls}, totalSeconds={totalSeconds:F2}, averageMicroseconds={averageMicroseconds:F3}, inputMemoryMB={memoryMB:F2}, memoryMBPerCall={memoryMBPerCall:F4}";
+        return $"{name}: calls={calls}, totalSeconds={totalSeconds:F2}, averageMiliseconds={averageMiliseconds:F3}, inputMemoryMB={memoryMB:F2}, memoryMBPerCall={memoryMBPerCall:F4}";
     }
 
     #endregion

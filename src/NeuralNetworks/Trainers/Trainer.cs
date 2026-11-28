@@ -195,7 +195,7 @@ public class Trainer<TInputData, TPrediction>(
                     trainLoss = (trainLoss ?? 0) + model.TrainBatch(xBatch, yBatch, lossFunction);
                     model.UpdateParams(optimizer);
 
-                    long elapsedMsPerStep = stepWatch.ElapsedMilliseconds / step;
+                    float elapsedMsPerStep = (float)stepWatch.ElapsedMilliseconds / step;
                     stepsPerSecond = 1000.0f / elapsedMsPerStep;
                 }
                 stepWatch.Stop();
