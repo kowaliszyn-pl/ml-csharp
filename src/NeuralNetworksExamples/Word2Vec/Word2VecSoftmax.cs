@@ -26,9 +26,11 @@ using static NeuralNetworksExamples.Helpers.ScottPlotUtils;
 namespace NeuralNetworksExamples.Word2Vec;
 
 /// <summary>
-/// Word2Vec model using Skip-gram architecture.
-/// Maps center words to context words.
+/// Word2Vec model using Skip-gram architecture. Maps center words to context words.
 /// </summary>
+/// <remarks>
+/// The shape of input data is int[batchSize, 1].
+/// </remarks>
 internal class Word2VecSoftmaxModel(int vocabSize, int embeddingDim, SeededRandom? random = null)
     : BaseModel<int[,], float[,]>(new LogSoftmaxCrossEntropyLoss(), random)
 {

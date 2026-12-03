@@ -44,6 +44,7 @@ public class EmbeddingLookup(float[,] embeddings, IRegularizer? regularizer = nu
 
                 for (int e = 0; e < embeddingDim; e++)
                 {
+                    // b - batch index, s - sequence index, e - embedding dimension index
                     output[b, s * embeddingDim + e] = Param[tokenId, e];
                 }
             }
@@ -79,6 +80,8 @@ public class EmbeddingLookup(float[,] embeddings, IRegularizer? regularizer = nu
 
                 for (int e = 0; e < embeddingDim; e++)
                 {
+                    // b - batch index, s - sequence index, e - embedding dimension index
+                    // accumulate the gradient over batch and sequence dimensions
                     paramGradient[tokenId, e] += outputGradient[b, s * embeddingDim + e];
                 }
             }
