@@ -18,59 +18,25 @@ namespace NeuralNetworks.Operations.Parameterized;
 public class EmbeddingLookup(float[,] embeddings, IRegularizer? regularizer = null) 
     : ParamOperation<int[,], float[,], float[,]>(embeddings, regularizer)
 {
-    /// <summary>
-    /// Calculates the gradient of the embedding parameters based on the output gradient.
-    /// </summary>
-    /// <param name="outputGradient">Gradient from upstream [batchSize, sequenceLength * embeddingDim].</param>
-    /// <returns></returns>
-    protected override float[,] CalcParamGradient(float[,] outputGradient)
-    {
-        int batchSize = Input.GetLength(0);
-        int sequenceLength = Input.GetLength(1);
-
-        // Get the dimensions of the embedding matrix
-        int embeddingDim = Param.GetLength(1);
-        int vocabSize = Param.GetLength(0);
-
-        Debug.Assert(batchSize == outputGradient.GetLength(0), "Batch size mismatch between input and output gradient.");
-
-        float[,] paramGradient = new float[vocabSize, embeddingDim];
-
-        // Accumulate gradients
-        for (int b = 0; b < batchSize; b++)
-        {
-            for (int s = 0; s < sequenceLength; s++)
-            {
-                int tokenId = Input[b, s];
-
-                Debug.Assert(tokenId >= 0 && tokenId < vocabSize, $"Index out of range: {tokenId}");
-
-                for (int e = 0; e < embeddingDim; e++)
-                {
-                    paramGradient[tokenId, e] += outputGradient[b, s * embeddingDim + e];
-                }
-            }
-        }
-
-        return paramGradient;
-    }
+    int _batchSize;
+    int _sequenceLength;
 
     /// <returns>
     /// Embeddings [batchSize, sequenceLength, embeddingDim] flattened to [batchSize, sequenceLength * embeddingDim].
     /// </returns>
     protected override float[,] CalcOutput(bool inference)
     {
-        int batchSize = Input.GetLength(0);
-        int sequenceLength = Input.GetLength(1);
+        _batchSize = Input.GetLength(0);
+        _sequenceLength = Input.GetLength(1);
 
         int vocabSize = Param.GetLength(0);
         int embeddingDim = Param.GetLength(1);
 
-        float[,] output = new float[batchSize, sequenceLength * embeddingDim];
+        float[,] output = new float[_batchSize, _sequenceLength * embeddingDim];
 
-        for (int b = 0; b < batchSize; b++)
+        for (int b = 0; b < _batchSize; b++)
         {
-            for (int s = 0; s < sequenceLength; s++)
+            for (int s = 0; s < _sequenceLength; s++)
             {
                 int tokenId = Input[b, s];
 
@@ -87,6 +53,41 @@ public class EmbeddingLookup(float[,] embeddings, IRegularizer? regularizer = nu
     }
 
     /// <summary>
+    /// Calculates the gradient of the embedding parameters based on the output gradient.
+    /// </summary>
+    /// <param name="outputGradient">Gradient from upstream [batchSize, sequenceLength * embeddingDim].</param>
+    /// <returns></returns>
+    protected override float[,] CalcParamGradient(float[,] outputGradient)
+    {
+        // Get the dimensions of the embedding matrix
+        int embeddingDim = Param.GetLength(1);
+        int vocabSize = Param.GetLength(0);
+
+        Debug.Assert(_batchSize == outputGradient.GetLength(0), "Batch size mismatch between input and output gradient.");
+        Debug.Assert(_sequenceLength * embeddingDim == outputGradient.GetLength(1), "Sequence length mismatch between input and output gradient.");
+
+        float[,] paramGradient = new float[vocabSize, embeddingDim];
+
+        // Accumulate gradients
+        for (int b = 0; b < _batchSize; b++)
+        {
+            for (int s = 0; s < _sequenceLength; s++)
+            {
+                int tokenId = Input[b, s];
+
+                Debug.Assert(tokenId >= 0 && tokenId < vocabSize, $"Index out of range: {tokenId}");
+
+                for (int e = 0; e < embeddingDim; e++)
+                {
+                    paramGradient[tokenId, e] += outputGradient[b, s * embeddingDim + e];
+                }
+            }
+        }
+
+        return paramGradient;
+    }
+
+    /// <summary>
     /// Calculates the gradient of the input indices based on the output gradient.
     /// </summary>
     /// <param name="outputGradient"></param>
@@ -95,7 +96,7 @@ public class EmbeddingLookup(float[,] embeddings, IRegularizer? regularizer = nu
     /// </returns>
     protected override int[,] CalcInputGradient(float[,] outputGradient)
         // Return dummy gradient for integer input (not used in backprop)
-        => new int[Input.GetLength(0), Input.GetLength(1)];
+        => new int[_batchSize, _sequenceLength];
    
     internal float[,]? GetEmbeddings() 
         => Param;

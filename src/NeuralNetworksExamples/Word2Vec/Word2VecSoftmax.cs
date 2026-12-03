@@ -275,7 +275,7 @@ internal class Word2VecSoftmax
         );
 
         ForegroundColor = ConsoleColor.Green;
-        WriteLine($"\nPCA plot saved to {outputPath}");
+        WriteLine($"\nt-SNE plot saved to {outputPath}");
         ResetColor();
     }
 
