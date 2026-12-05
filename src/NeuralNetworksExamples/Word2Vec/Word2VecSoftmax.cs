@@ -101,16 +101,16 @@ internal class Word2VecSoftmax
 
             for (int i = 0; i < sentenceLength; i++)
             {
-                int centerWord = tokenIdsInSentence[i];
-                int firstWord = Math.Max(0, i - WindowSize);
-                int lastWord = Math.Min(sentenceLength - 1, i + WindowSize);
+                int centerWordId = tokenIdsInSentence[i];
+                int firstWordIndex = Math.Max(0, i - WindowSize);
+                int lastWordIndex = Math.Min(sentenceLength - 1, i + WindowSize);
 
                 // Get context words within window
-                for (int j = firstWord; j <= lastWord; j++)
+                for (int j = firstWordIndex; j <= lastWordIndex; j++)
                 {
                     if (i != j)
                     {
-                        trainingPairs.Add((centerWord, tokenIdsInSentence[j]));
+                        trainingPairs.Add((centerWordId, tokenIdsInSentence[j]));
                     }
                 }
             }

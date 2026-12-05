@@ -103,11 +103,11 @@ internal class Word2VecNegativeSampling
                 int centerWordId = tokenIdsInSentence[i];
 
                 // Determine the context window boundaries
-                int start = Math.Max(0, i - WindowSize);
-                int end = Math.Min(sentenceLength - 1, i + WindowSize);
+                int firstWordIndex = Math.Max(0, i - WindowSize);
+                int lastWordIndex = Math.Min(sentenceLength - 1, i + WindowSize);
 
                 // Add positive samples (context words)
-                for (int j = start; j <= end; j++)
+                for (int j = firstWordIndex; j <= lastWordIndex; j++)
                 {
                     if (j != i) // Exclude the center word itself
                     {

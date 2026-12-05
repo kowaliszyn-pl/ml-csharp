@@ -109,23 +109,26 @@ public class EmbeddingLookupDotProduct(float[,] embeddings, IRegularizer? regula
         => new int[_batchSize, _sequenceLength];
 
     /// <summary>
-    /// Gets the input embeddings (the upper half of operation's params)
+    /// Gets the input embeddings (the upper half of operation's params), adds the output embeddings (the lower half of
+    /// operation's params), and divides by 2 to get the average embeddings.
     /// </summary>
     /// <returns>
-    /// A two-dimensional array of input embeddings, or `null`.
+    /// A two-dimensional array of embeddings, or `null`.
     /// </returns>
-    internal float[,]? GetInputEmbeddings()
+    internal float[,]? GetEmbeddings()
     {
         if (Param == null)
             return null;
         int vocabSize = Param.GetLength(0) / 2;
         int embeddingDim = Param.GetLength(1);
+
         float[,] inputEmbeddings = new float[vocabSize, embeddingDim];
+        
         for (int i = 0; i < vocabSize; i++)
         {
             for (int j = 0; j < embeddingDim; j++)
             {
-                inputEmbeddings[i, j] = Param[i, j];
+                inputEmbeddings[i, j] = (Param[i, j] + Param[vocabSize + i, j]) / 2;
             }
         }
         return inputEmbeddings;

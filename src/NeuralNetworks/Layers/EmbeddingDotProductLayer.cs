@@ -27,12 +27,12 @@ public class EmbeddingDotProductLayer(int vocabSize, int embeddingDim, ParamInit
     }
 
     /// <summary>
-    /// Gets parameters (the input part) from the EmbeddingLookupDotProduct operation.
+    /// Gets parameters from the EmbeddingLookupDotProduct operation.
     /// </summary>
     /// <returns>Embedding matrix [vocabSize, embeddingDim].</returns>
     public float[,] GetEmbeddings()
     {
-        return _embeddingLookupDotProduct?.GetInputEmbeddings()
+        return _embeddingLookupDotProduct?.GetEmbeddings()
             ?? throw new InvalidOperationException("Embedding layer is not initialized.");
     }
 }
