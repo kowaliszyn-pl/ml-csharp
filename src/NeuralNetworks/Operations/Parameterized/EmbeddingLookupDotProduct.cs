@@ -10,7 +10,13 @@ using NeuralNetworks.Regularization;
 namespace NeuralNetworks.Operations.Parameterized;
 
 /// <summary>
+/// Embedding lookup followed by dot product operation for a neural network.
 /// </summary>
+/// <remarks>
+/// The input is int[batchSize, 2], where the first column contains input (central) token indices and the second column
+/// contains output (context) token indices. The operation looks up the corresponding embedding vectors for the input
+/// and output tokens, and computes their dot product for each batch item.
+/// </remarks>
 /// <param name="embeddings">
 /// Input embeddings and output embeddings concatenated vertically [2 * vocabSize, embeddingDim]
 /// </param>

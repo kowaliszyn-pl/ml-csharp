@@ -9,7 +9,6 @@ using NeuralNetworks.Layers;
 using NeuralNetworks.Losses;
 using NeuralNetworks.Models;
 using NeuralNetworks.Models.LayerList;
-using NeuralNetworks.Operations.ActivationFunctions;
 using NeuralNetworks.ParamInitializers;
 
 namespace NeuralNetworksExamples.Word2Vec;
@@ -32,20 +31,20 @@ namespace NeuralNetworksExamples.Word2Vec;
 internal class Word2VecNegativeSamplingModel(int vocabSize, int embeddingDim, SeededRandom? random = null)
     : BaseModel<int[,], float[,]>(new SigmoidBinaryCrossEntropyLoss(), random)
 {
-    private EmbeddingDotProductLayer? _embeddingLayer;
+    private EmbeddingDotProductLayer? _embeddingDotProductLayer;
 
     protected override LayerListBuilder<int[,], float[,]> CreateLayerListBuilder()
     {
         GlorotInitializer initializer = new(Random);
-        return
-            AddLayer(_embeddingLayer = new EmbeddingDotProductLayer(vocabSize, embeddingDim, initializer))
-            .AddLayer(new DenseLayer(1, new Linear(), initializer));
+        _embeddingDotProductLayer = new EmbeddingDotProductLayer(vocabSize, embeddingDim, initializer);
+
+        return AddLayer(_embeddingDotProductLayer);
     }
 
     public float[,] GetEmbeddings()
     {
-        Debug.Assert(_embeddingLayer != null, "_embeddingLayer should not be null here.");
-        return _embeddingLayer.GetEmbeddings();
+        Debug.Assert(_embeddingDotProductLayer != null, "_embeddingDotProductLayer should not be null here.");
+        return _embeddingDotProductLayer.GetEmbeddings();
     }
 }
 
