@@ -13,6 +13,44 @@ namespace NeuralNetworksExamples.Word2Vec;
 
 internal static class Utils
 {
+    public static (Dictionary<string, int> wordToTokenId, List<string> tokenIdToWord, string[][] words) LoadAndPreprocessCorpus(string dataFileName)
+    {
+        // Sample corpus for demonstration
+        string[] corpus = [.. File.ReadAllLines(Path.Combine(Program.Word2VecDataFolderPath, dataFileName))
+            .Where(line => !string.IsNullOrWhiteSpace(line))
+            .Select(line => line.Trim().ToLower())];
+
+        // Build vocabulary
+        Dictionary<string, int> wordToTokenId = [];
+        List<string> tokenIdToWord = [];
+
+        // Remove 'the', 'a', 'and', 'in', 'on', 'to', 'is', 'are', 'has', 'have', 'of', 'for', 'with' and so on from the corpus
+        HashSet<string> excludedWords = ["the", "a", "an", "and", "in", "on", "to", "is", "are", "has", "have", "of", "for", "with", "s", "be", "was"];
+        char[] separators = [' ', '.', ',', '!', '?', ';', ':', '"', '\'', '(', ')', '[', ']', '{', '}', '<', '>', '/', '\\', '|', '-', '_', '+', '=', '*', '&', '^', '%', '$', '#', '@', '~', '`'];
+
+        string[][] words = new string[corpus.Length][];
+        for (int i = 0; i < corpus.Length; i++)
+        {
+            words[i] = [.. corpus[i]
+                .Split(separators, StringSplitOptions.RemoveEmptyEntries)
+                .Where(word => !excludedWords.Contains(word))];
+        }
+
+        foreach (string[] sentence in words)
+        {
+            foreach (string word in sentence)
+            {
+                if (!wordToTokenId.ContainsKey(word))
+                {
+                    wordToTokenId[word] = tokenIdToWord.Count;
+                    tokenIdToWord.Add(word);
+                }
+            }
+        }
+
+        return (wordToTokenId, tokenIdToWord, words);
+    }
+
     public static void SaveTsneReductionChart(float[,] learnedEmbeddings, List<string> tokenIdToWord, int randomSeed)
     {
 

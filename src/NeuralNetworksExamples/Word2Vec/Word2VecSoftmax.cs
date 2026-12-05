@@ -1,5 +1,5 @@
 ﻿// Neural Networks in C♯
-// File name: Word2Vec.cs
+// File name: Word2VecSoftmax.cs
 // www.kowaliszyn.pl, 2025 - 2026
 
 using Microsoft.Extensions.Logging;
@@ -83,39 +83,11 @@ internal class Word2VecSoftmax
 
         WriteLine("Load and preprocess the corpus...");
 
-        // Sample corpus for demonstration
-        string[] corpus = [.. File.ReadAllLines(Path.Combine(Program.Word2VecDataFolderPath, DataFileName))
-            .Where(line => !string.IsNullOrWhiteSpace(line))
-            .Select(line => line.Trim().ToLower())];
+        Dictionary<string, int> wordToTokenId;
+        List<string> tokenIdToWord;
+        string[][] words;
 
-        // Build vocabulary
-        Dictionary<string, int> wordToTokenId = [];
-        List<string> tokenIdToWord = [];
-
-        // Remove 'the', 'a', 'and', 'in', 'on', 'to', 'is', 'are', 'has', 'have', 'of', 'for', 'with' and so on from the corpus
-        HashSet<string> excludedWords = ["the", "a", "an", "and", "in", "on", "to", "is", "are", "has", "have", "of", "for", "with", "s", "be", "was"];
-        char[] separators = [' ', '.', ',', '!', '?', ';', ':', '"', '\'', '(', ')', '[', ']', '{', '}', '<', '>', '/', '\\', '|', '-', '_', '+', '=', '*', '&', '^', '%', '$', '#', '@', '!', '~', '`', '\''];
-
-        string[][] words = new string[corpus.Length][];
-
-        for (int i = 0; i < corpus.Length; i++)
-        {
-            words[i] = [.. corpus[i]
-                .Split(separators, StringSplitOptions.RemoveEmptyEntries)
-                .Where(word => !excludedWords.Contains(word))];
-        }
-
-        foreach (string[] sentence in words)
-        {
-            foreach (string word in sentence)
-            {
-                if (!wordToTokenId.ContainsKey(word))
-                {
-                    wordToTokenId[word] = tokenIdToWord.Count;
-                    tokenIdToWord.Add(word);
-                }
-            }
-        }
+        (wordToTokenId, tokenIdToWord, words) = LoadAndPreprocessCorpus(DataFileName);
 
         int vocabSize = tokenIdToWord.Count;
 
@@ -225,7 +197,7 @@ internal class Word2VecSoftmax
         // Apply dimensionality reduction (t-SNE) and save the visualization to PNG
         SaveTsneReductionChart(learnedEmbeddings, tokenIdToWord, RandomSeed);
 
-        string modelPath = $"word2vec_model_final_{EmbeddingDim}.json";
+        string modelPath = $"word2vec_softmax_final_{EmbeddingDim}.json";
         model.SaveParams(modelPath, $"Final trained model with loss {finalLoss:F5}.");
         ForegroundColor = ConsoleColor.Green;
         WriteLine($"\nModel parameters saved to {modelPath}.");
