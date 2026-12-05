@@ -118,6 +118,11 @@ internal class Word2VecNegativeSampling
 
                 // Add negative samples (random words from the vocabulary)
 
+                HashSet<int> positiveContextIds = [..trainingPairs
+                    .Where(tp => tp.center == centerWordId && tp.p == 1)
+                    .Select(tp => tp.context)
+                ];
+
                 for (int k = 0; k < K; k++)
                 {
                     int negativeSampleId;
@@ -125,7 +130,7 @@ internal class Word2VecNegativeSampling
                     {
                         negativeSampleId = random.Next(vocabSize);
                     }
-                    while (negativeSampleId == centerWordId); // Ensure it's not the center word
+                    while (negativeSampleId == centerWordId || positiveContextIds.Contains(negativeSampleId));
 
                     trainingPairs.Add((centerWordId, negativeSampleId, 0)); // Negative sample
                 }
@@ -136,7 +141,7 @@ internal class Word2VecNegativeSampling
         int numSamples = trainingPairs.Count;
         int[,] xTrain = new int[numSamples, 2]; // Center words and context words
         float[,] yTrain = new float[numSamples, 1]; // Labels (1 for positive, 0 for negative)
-        
+
         for (int i = 0; i < numSamples; i++)
         {
             xTrain[i, 0] = trainingPairs[i].center;
