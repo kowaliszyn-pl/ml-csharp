@@ -119,18 +119,20 @@ public class EmbeddingLookupDotProduct(float[,] embeddings, IRegularizer? regula
     {
         if (Param == null)
             return null;
+
         int vocabSize = Param.GetLength(0) / 2;
         int embeddingDim = Param.GetLength(1);
 
-        float[,] inputEmbeddings = new float[vocabSize, embeddingDim];
+        float[,] embeddings = new float[vocabSize, embeddingDim];
         
         for (int i = 0; i < vocabSize; i++)
         {
             for (int j = 0; j < embeddingDim; j++)
             {
-                inputEmbeddings[i, j] = (Param[i, j] + Param[vocabSize + i, j]) / 2;
+                embeddings[i, j] = (Param[i, j] + Param[vocabSize + i, j]) / 2;
+                //embeddings[i, j] = Param[i, j];
             }
         }
-        return inputEmbeddings;
+        return embeddings;
     }
 }

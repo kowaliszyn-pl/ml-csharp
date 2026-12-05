@@ -13,6 +13,7 @@ using NeuralNetworks.LearningRates;
 using NeuralNetworks.Losses;
 using NeuralNetworks.Models;
 using NeuralNetworks.Models.LayerList;
+using NeuralNetworks.Operations.ActivationFunctions;
 using NeuralNetworks.Optimizers;
 using NeuralNetworks.ParamInitializers;
 using NeuralNetworks.Trainers;
@@ -49,6 +50,7 @@ internal class Word2VecNegativeSamplingModel(int vocabSize, int embeddingDim, Se
         _embeddingDotProductLayer = new EmbeddingDotProductLayer(vocabSize, embeddingDim, initializer);
 
         return AddLayer(_embeddingDotProductLayer);
+            //.AddLayer(new DenseLayer(1, new Linear(), initializer));
     }
 
     public float[,] GetEmbeddings()
@@ -61,17 +63,17 @@ internal class Word2VecNegativeSamplingModel(int vocabSize, int embeddingDim, Se
 internal class Word2VecNegativeSampling
 {
     private const int RandomSeed = 261205;
-    private const int Epochs = 1000; // 2000;
+    private const int Epochs = 5000; // 2000;
     private const int BatchSize = 16;
     private const int EvalEveryEpochs = 200;
     private const int LogEveryEpochs = 100;
     private const int EmbeddingDim = 7;
     private const int WindowSize = 3; // Context window size
     private const string DataFileName = "data4.txt";
-    private const int K = 3;
+    private const int K = 4;
 
     private const float InitialLearningRate = 0.1f;
-    private const float FinalLearningRate = 0.01f;
+    private const float FinalLearningRate = 0.003f;
 
     public static void Run()
     {
