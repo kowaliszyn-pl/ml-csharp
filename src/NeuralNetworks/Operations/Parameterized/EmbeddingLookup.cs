@@ -29,6 +29,8 @@ public class EmbeddingLookup(float[,] embeddings, IRegularizer? regularizer = nu
         _batchSize = Input.GetLength(0);
         _sequenceLength = Input.GetLength(1);
 
+        Debug.Assert(_batchSize > 0 && _sequenceLength > 0, "Input dimensions must be greater than zero.");
+
         int vocabSize = Param.GetLength(0);
         int embeddingDim = Param.GetLength(1);
 

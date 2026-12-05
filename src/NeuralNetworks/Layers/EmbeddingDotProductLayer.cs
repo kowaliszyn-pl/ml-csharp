@@ -2,14 +2,37 @@
 // File name: EmbeddingDotProductLayer.cs
 // www.kowaliszyn.pl, 2025 - 2026
 
+using NeuralNetworks.Core;
 using NeuralNetworks.Layers.OperationList;
+using NeuralNetworks.Operations.Parameterized;
 using NeuralNetworks.ParamInitializers;
 using NeuralNetworks.Regularization;
 
 namespace NeuralNetworks.Layers;
 
-internal class EmbeddingDotProductLayer(int vocabSize, int embeddingDim, ParamInitializer paramInitializer, IRegularizer? regularizer = null)
+public class EmbeddingDotProductLayer(int vocabSize, int embeddingDim, ParamInitializer paramInitializer, IRegularizer? regularizer = null)
     : Layer<int[,], float[,]>
 {
-    public override OperationListBuilder<int[,], float[,]> CreateOperationListBuilder() => throw new NotImplementedException();
+    private EmbeddingLookupDotProduct? _embeddingLookupDotProduct;
+
+    public override OperationListBuilder<int[,], float[,]> CreateOperationListBuilder()
+    {
+        // Initialize two embedding matrices: [vocabSize, embeddingDim]
+        // We can do it in one shot, but for clarity, we separate input and output embeddings.
+        float[,] inputEmbeddings = paramInitializer.InitWeights(vocabSize, embeddingDim);
+        float[,] outputEmbeddings = paramInitializer.InitWeights(vocabSize, embeddingDim);
+        float[,] embeddings = inputEmbeddings.Concat(outputEmbeddings);
+
+        return AddOperation(_embeddingLookupDotProduct = new EmbeddingLookupDotProduct(embeddings, regularizer));
+    }
+
+    /// <summary>
+    /// Gets parameters (the input part) from the EmbeddingLookupDotProduct operation.
+    /// </summary>
+    /// <returns>Embedding matrix [vocabSize, embeddingDim].</returns>
+    public float[,] GetEmbeddings()
+    {
+        return _embeddingLookupDotProduct?.GetInputEmbeddings()
+            ?? throw new InvalidOperationException("Embedding layer is not initialized.");
+    }
 }

@@ -32,13 +32,13 @@ namespace NeuralNetworksExamples.Word2Vec;
 internal class Word2VecNegativeSamplingModel(int vocabSize, int embeddingDim, SeededRandom? random = null)
     : BaseModel<int[,], float[,]>(new SigmoidBinaryCrossEntropyLoss(), random)
 {
-    private EmbeddingLayer? _embeddingLayer;
+    private EmbeddingDotProductLayer? _embeddingLayer;
 
     protected override LayerListBuilder<int[,], float[,]> CreateLayerListBuilder()
     {
         GlorotInitializer initializer = new(Random);
         return
-            AddLayer(_embeddingLayer = new EmbeddingLayer(vocabSize, embeddingDim, initializer))
+            AddLayer(_embeddingLayer = new EmbeddingDotProductLayer(vocabSize, embeddingDim, initializer))
             .AddLayer(new DenseLayer(1, new Linear(), initializer));
     }
 
