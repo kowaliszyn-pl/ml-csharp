@@ -72,7 +72,7 @@ internal class Word2VecNegativeSampling
     private const string DataFileName = "data1.txt";
     private const int K = 20;
 
-    private const float InitialLearningRate = 0.1f;
+    private const float InitialLearningRate = 0.09f;
     private const float FinalLearningRate = 0.01f;
 
     public static void Run()
