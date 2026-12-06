@@ -63,17 +63,17 @@ internal class Word2VecNegativeSamplingModel(int vocabSize, int embeddingDim, Se
 internal class Word2VecNegativeSampling
 {
     private const int RandomSeed = 261205;
-    private const int Epochs = 5000; // 2000;
+    private const int Epochs = 1200; // 2000;
     private const int BatchSize = 16;
     private const int EvalEveryEpochs = 200;
     private const int LogEveryEpochs = 100;
     private const int EmbeddingDim = 7;
     private const int WindowSize = 3; // Context window size
-    private const string DataFileName = "data4.txt";
-    private const int K = 4;
+    private const string DataFileName = "data1.txt";
+    private const int K = 20;
 
     private const float InitialLearningRate = 0.1f;
-    private const float FinalLearningRate = 0.003f;
+    private const float FinalLearningRate = 0.01f;
 
     public static void Run()
     {
@@ -192,7 +192,10 @@ internal class Word2VecNegativeSampling
             ConsoleOutputMode.OnlyOnEval,
             commonRandom,
             logger
-        );
+        )
+        {
+            Memo = $"K={K}"
+        };
 
         WriteLine("🚀 Training Word2Vec model...");
 
