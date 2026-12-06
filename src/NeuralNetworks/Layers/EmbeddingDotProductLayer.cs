@@ -35,4 +35,7 @@ public class EmbeddingDotProductLayer(int vocabSize, int embeddingDim, ParamInit
         return _embeddingLookupDotProduct?.GetEmbeddings()
             ?? throw new InvalidOperationException("Embedding layer is not initialized.");
     }
+
+    public override string ToString() 
+        => $"EmbeddingDotProductLayer(vocabSize={vocabSize}, embeddingDim={embeddingDim}, paramInitializer={paramInitializer}, regularizer={regularizer})";
 }

@@ -105,7 +105,4 @@ public class EmbeddingLookup(float[,] embeddings, IRegularizer? regularizer = nu
    
     internal float[,]? GetEmbeddings() 
         => Param;
-
-    public override string ToString()
-        => $"EmbeddingLookup (vocabSize={Param.GetLength(0)}, embeddingDim={Param.GetLength(1)})";
 }
